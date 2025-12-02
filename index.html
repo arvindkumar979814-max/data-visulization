@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Visualization Dashboard</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    *, *::before, *::after {
+      box-sizing: inherit;
+    }
+
+    .dashboard-wrapper {
+      width: 100%;
+      min-height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 2rem 1rem;
+    }
+
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: #ffffff;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem 0;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .stat-title {
+      font-size: 0.875rem;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-change {
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .stat-change.positive {
+      color: #10b981;
+    }
+
+    .stat-change.negative {
+      color: #ef4444;
+    }
+
+    .charts-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .chart-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .chart-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 1rem;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 200px;
+      gap: 0.5rem;
+      padding: 1rem 0;
+    }
+
+    .bar-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .bar {
+      width: 100%;
+      background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+      border-radius: 4px 4px 0 0;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .bar:hover {
+      opacity: 0.8;
+      transform: scaleY(1.05);
+      transform-origin: bottom;
+    }
+
+    .bar-label {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .line-chart {
+      height: 200px;
+      position: relative;
+      padding: 1rem 0;
+    }
+
+    .line-chart svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .line-path {
+      fill: none;
+      stroke: #667eea;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .line-area {
+      fill: url(#gradient);
+      opacity: 0.3;
+    }
+
+    .data-point {
+      fill: #667eea;
+      transition: r 0.2s ease;
+      cursor: pointer;
+    }
+
+    .data-point:hover {
+      r: 6;
+      fill: #764ba2;
+    }
+
+    .donut-chart {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 1rem 0;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .donut-svg {
+      width: 180px;
+      height: 180px;
+    }
+
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .legend-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+
+    .legend-label {
+      font-size: 0.875rem;
+      color: #64748b;
+    }
+
+    .legend-value {
+      font-weight: 600;
+      color: #1e293b;
+      margin-left: auto;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .charts-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="dashboard-wrapper">
+   <div class="dashboard-container">
+    <header class="header">
+     <h1 id="dashboard-title">Analytics Dashboard</h1>
+     <p id="subtitle">Real-time business metrics and insights</p>
+    </header>
+    <div class="stats-grid">
+     <div class="stat-card">
+      <div class="stat-header"><span class="stat-title" id="card1-title">Total Sales</span>
+       <div class="stat-icon" style="background: #dbeafe; color: #3b82f6;">
+        💰
+       </div>
+      </div>
+      <div class="stat-value">
+       $45,231
+      </div>
+      <div class="stat-change positive"><span>↑</span> <span>12.5% from last month</span>
+      </div>
+     </div>
+     <div class="stat-card">
+      <div class="stat-header"><span class="stat-title" id="card2-title">Active Users</span>
+       <div class="stat-icon" style="background: #ddd6fe; color: #8b5cf6;">
+        👥
+       </div>
+      </div>
+      <div class="stat-value">
+       2,345
+      </div>
+      <div class="stat-change positive"><span>↑</span> <span>8.2% from last month</span>
+      </div>
+     </div>
+     <div class="stat-card">
+      <div class="stat-header"><span class="stat-title" id="card3-title">Revenue</span>
+       <div class="stat-icon" style="background: #d1fae5; color: #10b981;">
+        📈
+       </div>
+      </div>
+      <div class="stat-value">
+       $89,432
+      </div>
+      <div class="stat-change positive"><span>↑</span> <span>15.3% from last month</span>
+      </div>
+     </div>
+     <div class="stat-card">
+      <div class="stat-header"><span class="stat-title" id="card4-title">Growth Rate</span>
+       <div class="stat-icon" style="background: #fef3c7; color: #f59e0b;">
+        🚀
+       </div>
+      </div>
+      <div class="stat-value">
+       23.5%
+      </div>
+      <div class="stat-change negative"><span>↓</span> <span>3.1% from last month</span>
+      </div>
+     </div>
+    </div>
+    <div class="charts-container">
+     <div class="chart-card">
+      <h3 class="chart-title">Monthly Revenue</h3>
+      <div class="bar-chart" id="bar-chart"></div>
+     </div>
+     <div class="chart-card">
+      <h3 class="chart-title">User Growth Trend</h3>
+      <div class="line-chart" id="line-chart"></div>
+     </div>
+     <div class="chart-card">
+      <h3 class="chart-title">Market Share</h3>
+      <div class="donut-chart" id="donut-chart"></div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#667eea",
+      secondary_surface_color: "#ffffff",
+      text_color: "#1e293b",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#764ba2",
+      font_family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto",
+      font_size: 16,
+      dashboard_title: "Analytics Dashboard",
+      subtitle: "Real-time business metrics and insights",
+      card1_title: "Total Sales",
+      card2_title: "Active Users",
+      card3_title: "Revenue",
+      card4_title: "Growth Rate"
+    };
+
+    const barData = [
+      { label: 'Jan', value: 65 },
+      { label: 'Feb', value: 75 },
+      { label: 'Mar', value: 85 },
+      { label: 'Apr', value: 70 },
+      { label: 'May', value: 90 },
+      { label: 'Jun', value: 95 }
+    ];
+
+    const lineData = [
+      { x: 0, y: 30 },
+      { x: 1, y: 45 },
+      { x: 2, y: 40 },
+      { x: 3, y: 60 },
+      { x: 4, y: 55 },
+      { x: 5, y: 75 },
+      { x: 6, y: 70 },
+      { x: 7, y: 85 }
+    ];
+
+    const donutData = [
+      { label: 'Product A', value: 35, color: '#667eea' },
+      { label: 'Product B', value: 25, color: '#764ba2' },
+      { label: 'Product C', value: 20, color: '#f59e0b' },
+      { label: 'Product D', value: 20, color: '#10b981' }
+    ];
+
+    function renderBarChart() {
+      const container = document.getElementById('bar-chart');
+      container.innerHTML = '';
+
+      const maxValue = Math.max(...barData.map(d => d.value));
+
+      barData.forEach(data => {
+        const barItem = document.createElement('div');
+        barItem.className = 'bar-item';
+
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.style.height = `${(data.value / maxValue) * 100}%`;
+
+        const label = document.createElement('div');
+        label.className = 'bar-label';
+        label.textContent = data.label;
+
+        barItem.appendChild(bar);
+        barItem.appendChild(label);
+        container.appendChild(barItem);
+      });
+    }
+
+    function renderLineChart() {
+      const container = document.getElementById('line-chart');
+      const width = 400;
+      const height = 200;
+      const padding = 20;
+
+      const maxY = Math.max(...lineData.map(d => d.y));
+      const maxX = lineData.length - 1;
+
+      const scaleX = (x) => padding + (x / maxX) * (width - 2 * padding);
+      const scaleY = (y) => height - padding - (y / maxY) * (height - 2 * padding);
+
+      let pathD = `M ${scaleX(lineData[0].x)} ${scaleY(lineData[0].y)}`;
+      lineData.slice(1).forEach(point => {
+        pathD += ` L ${scaleX(point.x)} ${scaleY(point.y)}`;
+      });
+
+      let areaD = pathD + ` L ${scaleX(maxX)} ${height - padding} L ${scaleX(0)} ${height - padding} Z`;
+
+      let svg = `
+        <svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#667eea;stop-opacity:0" />
+            </linearGradient>
+          </defs>
+          <path class="line-area" d="${areaD}" />
+          <path class="line-path" d="${pathD}" />
+      `;
+
+      lineData.forEach(point => {
+        svg += `<circle class="data-point" cx="${scaleX(point.x)}" cy="${scaleY(point.y)}" r="4" />`;
+      });
+
+      svg += '</svg>';
+      container.innerHTML = svg;
+    }
+
+    function renderDonutChart() {
+      const container = document.getElementById('donut-chart');
+      const total = donutData.reduce((sum, d) => sum + d.value, 0);
+      
+      const svgSize = 180;
+      const strokeWidth = 30;
+      const radius = (svgSize - strokeWidth) / 2;
+      const circumference = 2 * Math.PI * radius;
+
+      let svg = `<svg class="donut-svg" viewBox="0 0 ${svgSize} ${svgSize}">`;
+      
+      let currentAngle = -90;
+      donutData.forEach(data => {
+        const percentage = data.value / total;
+        const dashArray = `${circumference * percentage} ${circumference}`;
+        const rotation = currentAngle;
+        
+        svg += `
+          <circle
+            cx="${svgSize / 2}"
+            cy="${svgSize / 2}"
+            r="${radius}"
+            fill="none"
+            stroke="${data.color}"
+            stroke-width="${strokeWidth}"
+            stroke-dasharray="${dashArray}"
+            transform="rotate(${rotation} ${svgSize / 2} ${svgSize / 2})"
+            style="transition: all 0.3s ease;"
+          />
+        `;
+        
+        currentAngle += percentage * 360;
+      });
+      
+      svg += '</svg>';
+
+      let legend = '<div class="donut-legend">';
+      donutData.forEach(data => {
+        legend += `
+          <div class="legend-item">
+            <div class="legend-color" style="background: ${data.color};"></div>
+            <span class="legend-label">${data.label}</span>
+            <span class="legend-value">${data.value}%</span>
+          </div>
+        `;
+      });
+      legend += '</div>';
+
+      container.innerHTML = svg + legend;
+    }
+
+    async function onConfigChange(config) {
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.secondary_surface_color || defaultConfig.secondary_surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+
+      document.body.style.fontFamily = `${customFont}, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
+      
+      document.querySelector('.dashboard-wrapper').style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${config.secondary_action_color || defaultConfig.secondary_action_color} 100%)`;
+
+      const statCards = document.querySelectorAll('.stat-card');
+      statCards.forEach(card => {
+        card.style.background = surfaceColor;
+      });
+
+      const chartCards = document.querySelectorAll('.chart-card');
+      chartCards.forEach(card => {
+        card.style.background = surfaceColor;
+      });
+
+      document.getElementById('dashboard-title').textContent = config.dashboard_title || defaultConfig.dashboard_title;
+      document.getElementById('dashboard-title').style.fontSize = `${baseSize * 2.5}px`;
+      document.getElementById('dashboard-title').style.color = surfaceColor;
+
+      document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+      document.getElementById('subtitle').style.fontSize = `${baseSize * 1.1}px`;
+      document.getElementById('subtitle').style.color = surfaceColor;
+
+      document.getElementById('card1-title').textContent = config.card1_title || defaultConfig.card1_title;
+      document.getElementById('card2-title').textContent = config.card2_title || defaultConfig.card2_title;
+      document.getElementById('card3-title').textContent = config.card3_title || defaultConfig.card3_title;
+      document.getElementById('card4-title').textContent = config.card4_title || defaultConfig.card4_title;
+
+      const statValues = document.querySelectorAll('.stat-value');
+      statValues.forEach(value => {
+        value.style.color = textColor;
+        value.style.fontSize = `${baseSize * 2}px`;
+      });
+
+      const chartTitles = document.querySelectorAll('.chart-title');
+      chartTitles.forEach(title => {
+        title.style.color = textColor;
+        title.style.fontSize = `${baseSize * 1.125}px`;
+      });
+
+      const bars = document.querySelectorAll('.bar');
+      bars.forEach(bar => {
+        bar.style.background = `linear-gradient(180deg, ${primaryColor} 0%, ${config.secondary_action_color || defaultConfig.secondary_action_color} 100%)`;
+      });
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_surface_color || defaultConfig.secondary_surface_color,
+              set: (value) => {
+                config.secondary_surface_color = value;
+                window.elementSdk.setConfig({ secondary_surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["dashboard_title", config.dashboard_title || defaultConfig.dashboard_title],
+          ["subtitle", config.subtitle || defaultConfig.subtitle],
+          ["card1_title", config.card1_title || defaultConfig.card1_title],
+          ["card2_title", config.card2_title || defaultConfig.card2_title],
+          ["card3_title", config.card3_title || defaultConfig.card3_title],
+          ["card4_title", config.card4_title || defaultConfig.card4_title]
+        ])
+      });
+    }
+
+    renderBarChart();
+    renderLineChart();
+    renderDonutChart();
+
+    if (window.elementSdk && window.elementSdk.config) {
+      onConfigChange(window.elementSdk.config);
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a7b427991f7794d',t:'MTc2NDY4MzA3My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
